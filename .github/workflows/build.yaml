@@ -36,12 +36,12 @@ jobs:
           - "26.04"
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           path: optee-uc-fde
           persist-credentials: false
       - name: Checkout OP-TEE OS
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: op-tee/optee_os
           path: optee

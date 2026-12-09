@@ -1,0 +1,7 @@
+---
+# actionlint configuration, see .github/workflows/actionlint.yaml
+self-hosted-runner:
+  # GitHub-hosted runners that actionlint doesn't know yet
+  labels:
+    - ubuntu-26.04
+    - ubuntu-26.04-arm

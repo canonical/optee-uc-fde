@@ -1,0 +1,5 @@
+# False positives for reposcan, see .github/workflows/reposcan.yaml.
+#   <tool>  <ruleId>  <path-glob>  [content-regex]
+
+# ubuntu-26.04-arm is a GitHub-hosted runner, which poutine doesn't know yet
+poutine  pr_runs_on_self_hosted  .github/workflows/test.yaml  "ubuntu-26\.04-arm"
