@@ -1,0 +1,55 @@
+---
+name: Lint workflows
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches: [master]
+    paths:
+      - .github/workflows/**
+      - .github/actionlint.yaml
+  pull_request:
+    branches: [master]
+    paths:
+      - .github/workflows/**
+      - .github/actionlint.yaml
+
+jobs:
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-26.04
+    env:
+      ACTIONLINT_VERSION: 1.7.12
+      # From actionlint_1.7.12_checksums.txt in the release
+      ACTIONLINT_SHA256: >-
+        8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install shellcheck
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends shellcheck
+      - name: Install actionlint
+        run: |
+          name="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLO "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${name}"
+          echo "${ACTIONLINT_SHA256}  ${name}" | sha256sum -c -
+          tar -xzf "${name}" -C "${RUNNER_TEMP}" actionlint
+      - name: Run actionlint
+        # Report each error as an annotation, with its file and line
+        env:
+          FORMAT: >-
+            {{range $err := .}}::error file={{$err.Filepath}},line={{$err.Line}},col={{$err.Column}}::{{$err.Message}}\n{{end}}
+        run: |
+          "${RUNNER_TEMP}/actionlint" -format "${FORMAT}"
